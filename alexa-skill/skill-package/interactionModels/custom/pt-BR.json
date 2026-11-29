@@ -1,0 +1,54 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "jarvis",
+      "intents": [
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.FallbackIntent",
+          "samples": []
+        },
+        {
+          "name": "JarvisQueryIntent",
+          "slots": [
+            {
+              "name": "query",
+              "type": "CatchAllType"
+            }
+          ],
+          "samples": [
+            "{query}"
+          ]
+        }
+      ],
+      "types": [
+        {
+          "name": "CatchAllType",
+          "values": [
+            { "name": { "value": "status" } },
+            { "name": { "value": "como está a casa" } },
+            { "name": { "value": "quais projetos estão no servidor" } },
+            { "name": { "value": "quais containers estão rodando agora" } },
+            { "name": { "value": "liga a luz do quarto por favor" } },
+            { "name": { "value": "desliga o ar condicionado da sala agora" } },
+            { "name": { "value": "qual é a temperatura atual do quarto" } },
+            { "name": { "value": "me fala o resumo do projeto matter no servidor" } },
+            { "name": { "value": "liga o computador principal via wake on lan" } },
+            { "name": { "value": "verifica se todos os serviços do servidor estão ativos hoje" } }
+          ]
+        }
+      ]
+    }
+  }
+}

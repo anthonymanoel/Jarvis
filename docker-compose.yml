@@ -1,0 +1,72 @@
+services:
+  jarvis-bridge:
+    container_name: jarvis-bridge
+    build:
+      context: ./bridge
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8787:8787"
+    environment:
+      - HA_URL=${HA_URL:-http://192.168.31.145:8123}
+      - HA_TOKEN=${HA_TOKEN:-}
+      - HA_AGENT_ID=${HA_AGENT_ID:-}
+      - HA_LANGUAGE=${HA_LANGUAGE:-pt-BR}
+      - HA_TIMEOUT_SECONDS=${HA_TIMEOUT_SECONDS:-7.0}
+      - ALEXA_SKILL_ID=${ALEXA_SKILL_ID:-}
+      - VERIFY_ALEXA_SIGNATURE=${VERIFY_ALEXA_SIGNATURE:-true}
+      - PROJECTS_DIR=/workspace/projects
+      - DOCKER_SOCKET=/var/run/docker.sock
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    volumes:
+      - /home/phos/projects:/workspace/projects:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  jarvis-tunnel:
+    container_name: jarvis-tunnel
+    build:
+      context: ./tunnel
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      - ALEXA_SKILL_ID=${ALEXA_SKILL_ID:-}
+    volumes:
+      - /home/phos/.ask:/root/.ask
+      - ./alexa-skill:/alexa-skill
+    depends_on:
+      - jarvis-bridge
+
+  duckdns:
+    container_name: jarvis-duckdns
+    image: lscr.io/linuxserver/duckdns:latest
+    profiles: ["https"]
+    restart: unless-stopped
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Sao_Paulo
+      - SUBDOMAINS=${DUCKDNS_SUBDOMAIN}
+      - TOKEN=${DUCKDNS_TOKEN}
+      - LOG_FILE=false
+
+  caddy:
+    container_name: jarvis-caddy
+    image: caddy:2-alpine
+    profiles: ["https"]
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - DUCKDNS_DOMAIN=${DUCKDNS_SUBDOMAIN}.duckdns.org
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - jarvis-bridge
+
+volumes:
+  caddy_data:
+  caddy_config:

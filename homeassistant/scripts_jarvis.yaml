@@ -1,0 +1,34 @@
+# Adicione este bloco ao arquivo /home/phos/stacks/homeassistant/config/scripts.yaml
+# (ou crie pela UI em Configurações -> Automações e Cenas -> Scripts)
+#
+# Requisito: integração Alexa Media Player instalada (via Marketplace do HA 2026.11+)
+# e Google Generative AI configurada.
+
+jarvis_falar:
+  alias: "Jarvis - Falar Proativamente na Echo"
+  description: "Gera uma frase natural com o Gemini baseada no contexto do evento e fala na Echo escolhida."
+  fields:
+    contexto:
+      description: "Descrição do evento ocorrido (ex: Temperatura da sala passou de 28 graus)"
+      example: "O backup do phos-server terminou com sucesso."
+    target_echo:
+      description: "Nome do serviço notify da sua Echo (sem o prefixo notify.)"
+      example: "alexa_media_echo_dot_quarto"
+      default: "alexa_media_echo_dot"
+    tipo:
+      description: "tts (fala direta) ou announce (com som de aviso antes)"
+      default: "tts"
+  sequence:
+    - action: google_generative_ai_conversation.generate_content
+      data:
+        prompt: >
+          Você é o Jarvis, assistente da casa. Gere UMA única frase curta, natural e em português do Brasil
+          (sem markdown, sem aspas) para avisar o morador em voz alta sobre o seguinte evento:
+          {{ contexto }}
+      response_variable: gemini_resposta
+    - action: "notify.{{ target_echo | default('alexa_media_echo_dot') }}"
+      data:
+        message: "{{ gemini_resposta.text }}"
+        data:
+          type: "{{ tipo | default('tts') }}"
+  mode: queued

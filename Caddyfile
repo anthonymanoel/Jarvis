@@ -1,0 +1,14 @@
+{$DUCKDNS_DOMAIN} {
+    # Expõe apenas os endpoints da Alexa Skill e healthcheck (mantém o HA privado na LAN)
+    handle /alexa {
+        reverse_proxy jarvis-bridge:8787
+    }
+
+    handle /health {
+        reverse_proxy jarvis-bridge:8787
+    }
+
+    handle {
+        respond "Not Found" 404
+    }
+}

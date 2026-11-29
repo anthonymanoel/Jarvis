@@ -1,0 +1,41 @@
+{
+  "manifest": {
+    "publishingInformation": {
+      "locales": {
+        "pt-BR": {
+          "summary": "Assistente pessoal Jarvis integrado ao Home Assistant e Gemini.",
+          "examplePhrases": [
+            "Alexa, abrir jarvis",
+            "Alexa, perguntar ao jarvis como está a casa",
+            "Alexa, pedir ao jarvis para ligar o ar condicionado"
+          ],
+          "name": "Jarvis",
+          "description": "Skill customizada pessoal para conversar com o Jarvis rodando no Home Assistant com Google Gemini."
+        }
+      },
+      "isAvailableWorldwide": false,
+      "testingInstructions": "Skill privada para uso doméstico em modo Development.",
+      "category": "SMART_HOME",
+      "distributionCountries": [
+        "BR"
+      ]
+    },
+    "apis": {
+      "custom": {
+        "endpoint": {
+          "uri": "https://57f5f61fdc83d4.app.lhr.life/alexa",
+          "sslCertificateType": "Wildcard"
+        },
+        "interfaces": []
+      }
+    },
+    "manifestVersion": "1.0",
+    "privacyAndCompliance": {
+      "allowsPurchases": false,
+      "usesPersonalInfo": false,
+      "isChildDirected": false,
+      "isExportCompliant": true,
+      "containsAds": false
+    }
+  }
+}

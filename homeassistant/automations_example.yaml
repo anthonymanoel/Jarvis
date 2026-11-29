@@ -1,0 +1,30 @@
+# Exemplos de automações proativas para /home/phos/stacks/homeassistant/config/automations.yaml
+# Ajuste os entity_id e o target_echo para os nomes reais das suas entidades no Home Assistant.
+
+- alias: "Jarvis - Alerta de Temperatura Alta"
+  trigger:
+    - trigger: numeric_state
+      entity_id: sensor.temperatura_sala
+      above: 28
+      for: "00:05:00"
+  action:
+    - action: script.jarvis_falar
+      data:
+        contexto: "A temperatura da sala passou de 28 graus. Pergunte se deseja ligar o ar-condicionado TCL."
+        target_echo: "alexa_media_echo_dot"
+        tipo: "announce"
+
+- alias: "Jarvis - Aviso via Webhook do phos-server"
+  description: "Permite que qualquer script no phos-server faça o Jarvis falar via POST /api/webhook/jarvis_aviso"
+  trigger:
+    - trigger: webhook
+      webhook_id: "jarvis_aviso"
+      allowed_methods:
+        - POST
+      local_only: true
+  action:
+    - action: script.jarvis_falar
+      data:
+        contexto: "{{ trigger.json.mensagem | default('Uma tarefa no phos-server foi concluída.') }}"
+        target_echo: "{{ trigger.json.echo | default('alexa_media_echo_dot') }}"
+        tipo: "tts"
